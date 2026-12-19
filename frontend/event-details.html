@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Details | EventHub</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            Event<span>Hub.</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="events.html">Events</a>
+            <a href="register.html">Register</a>
+        </div>
+    </nav>
+</header>
+
+<section class="page-banner">
+    <h1>Event Details</h1>
+    <p>Everything you need to know about this event.</p>
+</section>
+
+<div class="details-container" id="eventDetails">
+    <h2>Loading event details...</h2>
+</div>
+
+<footer>
+    <p>© 2026 EventHub. All Rights Reserved.</p>
+</footer>
+
+<script src="js/events.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async function () {
+
+    const params = new URLSearchParams(window.location.search);
+    const eventId = params.get("id");
+
+    const container = document.getElementById("eventDetails");
+
+    if (!eventId) {
+        container.innerHTML = "<h2>Event ID is missing!</h2>";
+        return;
+    }
+
+    try {
+        await loadEvents();
+
+        const event = getEventById(eventId);
+
+        if (!event) {
+            container.innerHTML = "<h2>Event not found!</h2>";
+            return;
+        }
+
+        const availableSeats = Number(event.availableSeats);
+
+        container.innerHTML = `
+
+            <img src="${event.image}" alt="${event.name}">
+
+            <h2>${event.name}</h2>
+
+            <p><strong>Category:</strong> ${event.category}</p>
+
+            <p><strong>Date:</strong> ${getEventDate(event.date)}</p>
+
+            <p><strong>Time:</strong> ${event.time}</p>
+
+            <p><strong>Venue:</strong> ${event.venue}</p>
+
+            <p><strong>Organizer:</strong> ${event.organizer}</p>
+
+            <p><strong>Description:</strong> ${event.description}</p>
+
+            <p><strong>Price:</strong> ₹${event.price}</p>
+
+            <p><strong>Total Seats:</strong> ${event.totalSeats}</p>
+
+            <p><strong>Available Seats:</strong> ${availableSeats}</p>
+
+            ${
+                availableSeats > 0
+                ? `<a href="register.html?eventId=${event.id}" class="btn">Register Now →</a>`
+                : `<p><strong>Registration Closed – No seats available.</strong></p>`
+            }
+
+        `;
+
+    } catch (error) {
+
+        console.error("Event Details Error:", error);
+
+        container.innerHTML = `
+            <h2>Unable to load event details.</h2>
+            <p>Please check whether the EventHub server is running.</p>
+        `;
+
+    }
+
+});
+</script>
+
+</body>
+</html>

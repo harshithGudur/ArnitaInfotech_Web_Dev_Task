@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Registrations | EventHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #101014;
+            color: white;
+        }
+
+        header {
+            background: #1c1c24;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30303a;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #a78bfa;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+        }
+
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            color: #a78bfa;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 16px;
+            font-weight: bold;
+        }
+
+        .logout {
+            background: #a78bfa;
+            color: #111;
+        }
+
+        main {
+            padding: 40px 5%;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading p {
+            color: #aaa;
+            margin-top: 8px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 12px;
+            background: #292933;
+            border: 1px solid #41414c;
+            border-radius: 6px;
+            color: white;
+        }
+
+        .filters input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: #1c1c24;
+            border: 1px solid #30303a;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #30303a;
+        }
+
+        th {
+            color: #a78bfa;
+            background: #24242e;
+        }
+
+        td {
+            color: #ddd;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .confirmed {
+            background: #174b32;
+            color: #8df0ae;
+        }
+
+        .cancelled {
+            background: #582c32;
+            color: #ffc1c1;
+        }
+
+        .cancel-button {
+            background: #e45b69;
+            color: white;
+        }
+
+        .cancel-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #pageMessage {
+            margin-bottom: 18px;
+        }
+
+        .count {
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
+        @media(max-width: 750px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">Event<span>Hub.</span></div>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="events.html">Events</a>
+        <a href="registrations.html">Registrations</a>
+    </nav>
+
+    <button class="logout" onclick="logout()">Logout</button>
+
+</header>
+
+<main>
+
+    <div class="heading">
+        <h1>Manage Registrations</h1>
+        <p>View and manage all event participants.</p>
+    </div>
+
+    <div id="pageMessage"></div>
+
+    <div class="filters">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search name, email or event..."
+        >
+
+        <select id="statusFilter">
+            <option value="all">All Registrations</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+
+    </div>
+
+    <p class="count" id="registrationCount">Loading registrations...</p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Participant</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>College</th>
+                    <th>Event</th>
+                    <th>Registration Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="registrationsTableBody">
+                <tr>
+                    <td colspan="9">Loading registrations...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+<script>
+    const API_URL = "http://localhost:5000/api";
+
+    let allRegistrations = [];
+
+    function getToken() {
+        return localStorage.getItem("adminToken");
+    }
+
+    function logout() {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUsername");
+        window.location.href = "login.html";
+    }
+
+    function checkLogin() {
+        if (!getToken()) {
+            window.location.href = "login.html";
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function showMessage(message, type = "error") {
+        const box = document.getElementById("pageMessage");
+        box.textContent = message;
+        box.style.color = type === "success" ? "#8df0ae" : "#ff8585";
+    }
+
+    async function loadRegistrations() {
+        const tbody = document.getElementById("registrationsTableBody");
+
+        try {
+            const response = await fetch(`${API_URL}/registrations`, {
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to load registrations.");
+            }
+
+            allRegistrations = result.registrations || [];
+
+            displayRegistrations();
+
+        } catch (error) {
+            showMessage(error.message);
+            tbody.innerHTML = '<tr><td colspan="9">Unable to load registrations.</td></tr>';
+            document.getElementById("registrationCount").textContent = "";
+        }
+    }
+
+    function displayRegistrations() {
+        const tbody = document.getElementById("registrationsTableBody");
+
+        const search = document.getElementById("searchInput").value.toLowerCase();
+        const status = document.getElementById("statusFilter").value;
+
+        const filtered = allRegistrations.filter(reg => {
+
+            const matchesSearch =
+                String(reg.name || "").toLowerCase().includes(search) ||
+                String(reg.email || "").toLowerCase().includes(search) ||
+                String(reg.event_name || "").toLowerCase().includes(search);
+
+            const matchesStatus =
+                status === "all" || reg.status === status;
+
+            return matchesSearch && matchesStatus;
+        });
+
+        document.getElementById("registrationCount").textContent =
+            `Showing ${filtered.length} of ${allRegistrations.length} registrations`;
+
+        tbody.innerHTML = "";
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9">No registrations found.</td></tr>';
+            return;
+        }
+
+        filtered.forEach(reg => {
+
+            const row = document.createElement("tr");
+
+            const date = reg.registration_date
+                ? new Date(reg.registration_date).toLocaleString()
+                : "-";
+
+            const statusClass = reg.status === "confirmed"
+                ? "confirmed"
+                : "cancelled";
+
+            row.innerHTML = `
+                <td>${reg.id}</td>
+                <td>${escapeHTML(reg.name)}</td>
+                <td>${escapeHTML(reg.email)}</td>
+                <td>${escapeHTML(reg.mobile)}</td>
+                <td>${escapeHTML(reg.college)}</td>
+                <td>${escapeHTML(reg.event_name || "-")}</td>
+                <td>${date}</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(reg.status)}
+                    </span>
+                </td>
+                <td>
+                    <button
+                        class="cancel-button"
+                        onclick="cancelRegistration(${reg.id})"
+                        ${reg.status !== "confirmed" ? "disabled" : ""}
+                    >
+                        Cancel
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+    }
+
+    async function cancelRegistration(id) {
+
+        if (!confirm("Are you sure you want to cancel this registration?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/registrations/${id}/cancel`, {
+                method: "PUT",
+                headers: {
+                    "Authorization": `Bearer ${getToken()}`
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to cancel registration.");
+            }
+
+            showMessage("Registration cancelled successfully.", "success");
+
+            await loadRegistrations();
+
+        } catch (error) {
+            showMessage(error.message);
+        }
+    }
+
+    document.getElementById("searchInput")
+        .addEventListener("input", displayRegistrations);
+
+    document.getElementById("statusFilter")
+        .addEventListener("change", displayRegistrations);
+
+    checkLogin();
+    loadRegistrations();
+</script>
+
+</body>
+</html>

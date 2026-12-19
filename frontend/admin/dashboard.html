@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | EventHub</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #101014;
+            color: white;
+        }
+
+        header {
+            background: #1c1c24;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30303a;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #a78bfa;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+        }
+
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+        }
+
+        nav a:hover {
+            color: #a78bfa;
+        }
+
+        .logout {
+            background: #a78bfa;
+            color: #111;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 45px 6%;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            margin-bottom: 35px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .stat-card {
+            background: #1c1c24;
+            border: 1px solid #30303a;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .stat-card h3 {
+            color: #aaa;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card p {
+            font-size: 32px;
+            font-weight: bold;
+            color: #a78bfa;
+        }
+
+        .quick-links {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .quick-card {
+            background: #1c1c24;
+            padding: 25px;
+            border: 1px solid #30303a;
+            border-radius: 12px;
+        }
+
+        .quick-card h2 {
+            margin-bottom: 12px;
+        }
+
+        .quick-card p {
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+
+        .quick-card a {
+            display: inline-block;
+            background: #a78bfa;
+            color: #111;
+            padding: 11px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media(max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            header {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .stats, .quick-links {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Event<span>Hub.</span></div>
+
+    <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="events.html">Events</a>
+        <a href="registrations.html">Registrations</a>
+    </nav>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<main>
+
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Manage your events and registrations from one place.</p>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Events</h3>
+            <p id="totalEvents">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Registrations</h3>
+            <p id="totalRegistrations">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Available Seats</h3>
+            <p id="availableSeats">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Closed Events</h3>
+            <p id="closedEvents">0</p>
+        </div>
+
+    </section>
+
+    <section class="quick-links">
+
+        <div class="quick-card">
+            <h2>Manage Events</h2>
+            <p>Add new events, update event information and delete events.</p>
+            <a href="events.html">Manage Events</a>
+        </div>
+
+        <div class="quick-card">
+            <h2>Manage Registrations</h2>
+            <p>View participant details and manage event registrations.</p>
+            <a href="registrations.html">View Registrations</a>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="js/dashboard.js"></script>
+
+<script>
+    function logout() {
+        localStorage.removeItem("adminToken");
+        localStorage.removeItem("adminUsername");
+        window.location.href = "login.html";
+    }
+</script>
+
+</body>
+</html>
